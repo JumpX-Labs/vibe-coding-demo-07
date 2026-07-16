@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>前后端分离互动课堂（Kimi K3 制作） · 熊布朗的 Vibe Coding 实践营</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部标题栏 -->
+    <header class="header">
+      <div class="header-title">
+        <h1>🏪 前后端分离互动课堂 <span class="kimi-tag">Kimi K3 制作</span></h1>
+        <div class="header-subtitle">熊布朗的 Vibe Coding 实践营 · L07</div>
+      </div>
+      <div class="session-info">
+        <a href="L07-coffee-evolution.zip" download class="pixel-btn small download-btn">📦 下载课件</a>
+        <button id="theory-btn" class="pixel-btn small">📚 理论手册</button>
+        <button id="homework-btn" class="pixel-btn small homework-btn">📝 作业</button>
+        <span id="session-id">Session: 加载中...</span>
+        <button id="reset-btn" class="pixel-btn small">重置进度</button>
+      </div>
+    </header>
+
+    <!-- 阶段导航 -->
+    <nav class="stage-nav">
+      <div id="stage-buttons" class="stage-buttons"></div>
+    </nav>
+
+    <!-- 模式提示 -->
+    <div id="mode-banner" class="mode-banner local-mode">
+      <span id="mode-text">📁 本地文件模式：双击打开 HTML，没有后端服务器</span>
+    </div>
+
+    <!-- 主场景 -->
+    <main class="scene">
+      <!-- 前厅（浏览器） -->
+      <section class="front">
+        <div class="room-title">🖥️ 前厅（浏览器）</div>
+        <div class="browser-window">
+          <div class="browser-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="url" id="browser-url">file:///Users/you/index.html</span>
+          </div>
+          <div class="browser-tabs">
+            <button class="browser-tab active" data-tab="page">页面</button>
+            <button class="browser-tab" data-tab="html">HTML</button>
+            <button class="browser-tab" data-tab="css">CSS</button>
+            <button class="browser-tab" data-tab="js">JS</button>
+          </div>
+          <div id="page-content" class="page-content">
+            <!-- 动态渲染 -->
+          </div>
+          <div id="code-content" class="code-content" style="display: none;">
+            <pre><code id="code-display"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 网络连接动画（仅阶段 4+ 显示） -->
+      <div class="network" id="network-section" style="display: none;">
+        <div id="request-line" class="request-line"></div>
+        <div id="request-label" class="request-label">等待操作...</div>
+      </div>
+
+      <!-- 后厨（服务器，仅阶段 4+ 显示） -->
+      <section class="back" id="backend-section" style="display: none;">
+        <div class="room-title">🍳 后厨（服务器）</div>
+        <div class="server-room">
+          <div id="server-status" class="server-status">离线</div>
+
+          <!-- API 层 -->
+          <div class="server-layer">
+            <div class="layer-title">API 层（路由）</div>
+            <div class="layer-content">
+              <div class="api-route" id="route-get-cafes">GET /api/cafes</div>
+              <div class="api-route" id="route-post-cafes">POST /api/cafes</div>
+              <div class="api-route" id="ai-route" style="display: none;">POST /api/generate</div>
+            </div>
+          </div>
+
+          <!-- 数据层 -->
+          <div class="server-layer">
+            <div class="layer-title" id="data-layer-title">数据层</div>
+            <div class="layer-content">
+              <div id="storage-box" class="database">
+                <div class="db-icon" id="storage-icon">🗄️</div>
+                <div class="db-label" id="storage-label">数据库</div>
+                <div id="db-badge" class="db-badge" style="display: none;">+1</div>
+              </div>
+              <div id="ai-box" class="ai-box" style="display: none;">
+                <div class="ai-icon">🤖</div>
+                <div class="ai-label">AI</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 请求流程指示 -->
+          <div id="request-flow" class="request-flow" style="display: none;">
+            <div class="flow-step" id="flow-step-1">1. 前端发请求</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step" id="flow-step-2">2. API 路由接收</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step" id="flow-step-3">3. 后端逻辑处理</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step" id="flow-step-4">4. 写入数据库</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 任务面板 -->
+    <aside class="task-panel">
+      <h2>🎯 当前任务</h2>
+      <div id="task-content" class="task-content">
+        <!-- 动态渲染 -->
+      </div>
+    </aside>
+
+    <!-- 底部日志 -->
+    <footer class="log-panel">
+      <h3>📋 发生了什么</h3>
+      <div id="log-content" class="log-content"></div>
+    </footer>
+
+    <!-- 版权信息 -->
+    <div class="footer-credit">
+      <div class="credit-line">
+        🐻 <a href="https://x.com/Stephen4171127" target="_blank" rel="noopener" class="credit-link">熊布朗出品</a> · Vibe Coding 实践营 · 让每个不懂代码的人都能理解技术的本质
+      </div>
+      <button id="enroll-btn" class="enroll-btn">🚀 报名下一期 Vibe Coding 实践营 →</button>
+    </div>
+  </div>
+
+  <!-- 作业弹窗 -->
+  <div id="homework-overlay" class="theory-overlay" style="display: none;">
+    <div class="theory-panel enroll-panel">
+      <div class="theory-header">
+        <h2>📝 L07 课后作业</h2>
+        <button id="close-homework" class="pixel-btn small">关闭</button>
+      </div>
+      <div class="theory-content">
+        <div class="homework-section">
+          <h3>🎯 任务</h3>
+          <p>用 <strong>React + Vite + Hono</strong> 写一个前后端分离的 demo，部署到 <strong>Cloudflare</strong>，数据存在 <strong>D1</strong>（Cloudflare 的线上 SQLite）。全程用 Cloudflare 的 CLI（wrangler）完成。</p>
+        </div>
+
+        <div class="homework-section challenge">
+          <h3>⚡ 限制：最多 3 次提示词</h3>
+          <p>从空文件夹到部署上线，你跟 AI 的对话不能超过 3 次。</p>
+          <p>这不是为难你。这是在考你：PRD 写得清不清楚、上下文给得全不全。说得越清楚，AI 猜得越少。</p>
+        </div>
+
+        <div class="homework-section">
+          <h3>💡 选题参考（做什么不限）</h3>
+          <ul class="lesson-list">
+            <li><strong>咖啡馆收藏夹</strong>：延续课堂主线，最稳妥的选择</li>
+            <li><strong>读书笔记</strong>：书名 + 一句话感想 + 打分</li>
+            <li><strong>每日一句</strong>：收集你喜欢的句子，能随机展示</li>
+            <li><strong>待办清单</strong>：能加、能勾掉、能删</li>
+            <li><strong>菜谱收藏</strong>：菜名 + 食材 + 一句话做法</li>
+          </ul>
+          <p style="margin-top:8px;font-size:12px;color:#666;">要求：能列出数据、能新增数据、刷新后数据还在。</p>
+        </div>
+
+        <div class="homework-section">
+          <h3>📮 提交</h3>
+          <p>部署成功后，把 Cloudflare 给你的网址发到群里，附一句话：「我用了 __ 次提示词。」</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 报名弹窗 -->
+  <div id="enroll-overlay" class="theory-overlay" style="display: none;">
+    <div class="theory-panel enroll-panel">
+      <div class="theory-header">
+        <h2>🚀 Vibe Coding 实践营</h2>
+        <button id="close-enroll" class="pixel-btn small">关闭</button>
+      </div>
+      <div class="theory-content">
+        <div id="enroll-syllabus" class="enroll-syllabus">
+          <div class="syllabus-intro">
+            <h3>Vibe Coding 实践营</h3>
+            <p class="syllabus-meta">熊布朗带的 10 人小班 ｜ 3 周 9 节实操</p>
+            <p class="syllabus-slogan">不教理论。九节课就做一个东西：你自己的资料站，从玩具做到能上线的产品。</p>
+          </div>
+
+          <div class="syllabus-secret">
+            <h4>每节课让它长大一点</h4>
+            <ul class="lesson-list">
+              <li><strong>L01</strong> 做个玩具：装好 TRAE，用 Three.js 做第一个小游戏</li>
+              <li><strong>L02</strong> 写 PRD：跟 AI 说清楚要什么，把壳子搭出来</li>
+              <li><strong>L03</strong> 部署上线：别人能打开你的网址，代码推到 GitHub</li>
+              <li><strong>L04</strong> 接 API：数据自动来，不用自己抄</li>
+              <li><strong>L05</strong> 接数据库：数据存得住，刷新不丢</li>
+              <li><strong>L06</strong> 加 AI：让它变聪明，会生成、会推荐</li>
+              <li class="current-lesson"><strong>L07</strong> 看架构：前后端分工，让 AI 不再改 A 坏 B <span class="you-are-here">← 就是这个 demo</span></li>
+              <li><strong>L08</strong> 做物料：用 AI 做宣传图，对外发布</li>
+              <li><strong>L09</strong> 路演：说清楚你做了个什么</li>
+            </ul>
+          </div>
+        </div>
+        <div class="enroll-wechat">
+          <h3>📱 扫码报名</h3>
+          <img src="qr-code.jpg" alt="报名微信二维码" class="wechat-qr" />
+          <p>扫描二维码，添加微信咨询报名</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 理论手册覆盖层 -->
+  <div id="theory-overlay" class="theory-overlay" style="display: none;">
+    <div class="theory-panel">
+      <div class="theory-header">
+        <h2>📚 前后端分离理论手册</h2>
+        <button id="close-theory" class="pixel-btn small">关闭</button>
+      </div>
+      <div class="theory-content" id="theory-content">
+        <!-- 动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 阶段理论卡片 -->
+  <div id="stage-theory-card" class="stage-theory-card" style="display: none;">
+    <div class="theory-card-content">
+      <h3 id="theory-card-title">阶段理论</h3>
+      <div id="theory-card-body"></div>
+      <button id="close-theory-card" class="pixel-btn small">知道了</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

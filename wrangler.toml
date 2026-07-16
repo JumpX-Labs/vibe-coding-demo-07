@@ -1,0 +1,12 @@
+name = "frontend-backend-demo"
+main = "worker/index.js"
+compatibility_date = "2025-07-16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "frontend-backend-demo"
+database_id = "placeholder-will-create-later"
+
+[[routes]]
+pattern = "/*"
+zone_name = "example.com"
