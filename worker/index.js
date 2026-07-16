@@ -3,8 +3,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // 静态资源直接返回
-    if (url.pathname === "/" || url.pathname.startsWith("/public")) {
+    // API 路由之外的请求，全部交给静态资源处理
+    if (!url.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }
 

@@ -70,6 +70,17 @@ body {
   background: #f0a020;
 }
 
+.github-btn {
+  background: #24292f;
+  color: #fff;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.github-btn:hover {
+  background: #444c56;
+}
+
 /* 作业弹窗 */
 .homework-section {
   margin-bottom: 20px;
